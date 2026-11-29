@@ -1,5 +1,5 @@
 # Local development services. The API runs on the host for now (make run).
-# The api and web services are added once their Dockerfiles exist.
+# Host port is configurable because other local projects may already use 5432.
 name: jobintel
 
 services:
@@ -10,7 +10,7 @@ services:
       POSTGRES_DB: jobintel
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
