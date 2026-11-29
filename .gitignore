@@ -1,0 +1,29 @@
+# secrets: only the example file is tracked
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# node
+node_modules/
+.next/
+out/
+
+# local data and caches (never commit raw job dumps or model files)
+data/
+models/
+eval/tmp/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
