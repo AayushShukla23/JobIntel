@@ -3,3 +3,13 @@ greenhouse:
     name: AG1
   - slug: stripe
     name: Stripe
+
+lever:
+  - slug: bellotalabs
+    name: Bellota Labs
+  - slug: doxel
+    name: Doxel
+  - slug: hevodata
+    name: Hevo Data
+
+ashby: []
