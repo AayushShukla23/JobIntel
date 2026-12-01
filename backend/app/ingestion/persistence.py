@@ -101,6 +101,7 @@ def upsert_job(
     existing.content_hash = digest
     existing.dedup_key = build_dedup_key(company.source_slug, job.title, job.location_raw)
     existing.status = JobStatus.ACTIVE
+    existing.extraction_version = 0
     existing.expired_at = None
     existing.last_changed_at = now
     return "reactivated" if was_expired else "changed"

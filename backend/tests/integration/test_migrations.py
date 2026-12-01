@@ -31,11 +31,11 @@ def test_extensions_are_installed(migrated_db: Engine) -> None:
     assert installed >= EXPECTED_EXTENSIONS
 
 
-def test_downgrade_one_step_removes_tables_and_upgrade_restores_them(
+def test_downgrade_to_base_removes_tables_and_upgrade_restores_them(
     migrated_db: Engine, database_url: str
 ) -> None:
     cfg = alembic_config(database_url)
-    command.downgrade(cfg, "-1")
+    command.downgrade(cfg, "base")
     assert not (EXPECTED_TABLES & _tables(migrated_db))
     command.upgrade(cfg, "head")
     assert _tables(migrated_db) >= EXPECTED_TABLES
