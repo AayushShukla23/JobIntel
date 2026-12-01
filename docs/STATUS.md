@@ -44,6 +44,7 @@
 - [x] Added integration tests for migration round trip, model/migration parity and schema constraints
 - [x] Verified all 24 tests pass
 - [x] Verified Alembic migration and schema parity
+- [x] Normalized CHECK constraint names to a single prefix in migration 0003
 
 ## Step 4: Job Ingestion — Greenhouse
 - [x] Probed Greenhouse API and saved raw AG1 and Stripe fixtures
@@ -63,6 +64,20 @@
 - [ ] Implement Lever source
 - [ ] Implement Ashby source
 
+## Step 5: Structured Extraction
+- [x] Implemented rule-based extraction for work mode, employment type, seniority, salary, experience and locations
+- [x] Added literal evidence strings for extracted classifications and experience
+- [x] Added database evidence columns and biconditional constraints
+- [x] Added extraction versioning and reset when source job content changes
+- [x] Implemented transactional extraction service and CLI
+- [x] Added unit and integration tests for extraction, evidence integrity, idempotency, version bumps, changed jobs and failure isolation
+- [x] Verified live extraction: 778 selected, 778 written, zero failures
+- [x] Verified second run: zero jobs selected
+- [x] Verified evidence-integrity query: zero non-literal evidence strings
+- [x] Audited a 50-job sample: four seniority false positives involving Product Manager titles
+- [x] Verified quality gates: Ruff, formatting, mypy and 108 tests passing
+- [ ] Refine seniority rules to distinguish job function from management seniority
+
 ## Not Started
 - Retrieval
 - Memory
@@ -72,11 +87,11 @@
 - Evaluation
 
 ## Current Status
-- Steps 0, 1, 2, 3 and Greenhouse ingestion completed.
-- Backend foundation and database layer committed and pushed to GitHub.
-- Local PostgreSQL container is healthy.
-- Database migration 0001 is applied and verified.
-- Greenhouse live ingestion verified: 778 active jobs across AG1 and Stripe.
-- Full backend suite: 59 tests passed; Ruff, formatting and mypy checks pass.
-- API startup and endpoint checks passed.
+- Steps 0–5 completed, with seniority refinement recorded as a follow-up.
+- Greenhouse ingestion: 778 active jobs across AG1 and Stripe.
+- Structured extraction: 778 jobs processed, zero failures and zero pending jobs.
+- Second extraction run confirmed idempotency.
+- Evidence integrity check: zero non-literal evidence strings.
+- Manual 50-job audit: four seniority false positives; no observed errors in the other audited fields.
+- Backend suite: 108 tests passed; Ruff, formatting and mypy checks passed.
 - Lever and Ashby ingestion remain pending.
