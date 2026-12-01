@@ -27,7 +27,7 @@ from app.schemas.enums import (
 
 log = structlog.get_logger(__name__)
 
-EXTRACTION_VERSION: int = 1
+EXTRACTION_VERSION: int = 2
 
 
 @dataclass

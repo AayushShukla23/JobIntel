@@ -153,7 +153,7 @@ def test_one_failing_job_does_not_stop_the_run(
     assert (report.selected, report.written, report.failed) == (2, 1, 1)
 
     rows = _rows_by_id(migrated_db)
-    assert rows["a"].extraction_version == 1
+    assert rows["a"].extraction_version == 2
     assert rows["b"].extraction_version == 0
 
 

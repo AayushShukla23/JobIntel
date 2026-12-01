@@ -1,6 +1,7 @@
-"""Seniority from the title, with explicit '<level>-level role' phrases in the description.
+"""Seniority from explicit title levels and leadership phrases.
 
-Title levels are checked in precedence order, so 'Senior Staff Engineer' is staff_plus.
+Job functions such as Product Manager do not establish seniority.
+Staff-level titles take precedence over management and seniority keywords.
 """
 
 from __future__ import annotations
@@ -11,15 +12,16 @@ from app.extraction.matching import single_value
 from app.extraction.types import Evidenced, JobText
 
 _TITLE_LEVELS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("staff_plus", re.compile(r"\bstaff\b|\bprincipal\b", re.IGNORECASE)),
     (
         "manager_plus",
         re.compile(
-            r"\b(?:engineering\s+)?manager\b|\bdirector\b|\bhead\s+of\b"
+            r"\b(?:engineering|people)\s+manager\b"
+            r"|\bdirector\b|\bhead\s+of\b"
             r"|\bvice president\b|\bvp\b|\bchief\b",
             re.IGNORECASE,
         ),
     ),
-    ("staff_plus", re.compile(r"\bstaff\b|\bprincipal\b", re.IGNORECASE)),
     ("senior", re.compile(r"\bsenior\b|\bsr\b\.?", re.IGNORECASE)),
     (
         "entry",
@@ -27,6 +29,7 @@ _TITLE_LEVELS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     ("intern", re.compile(r"\bintern(?:ship)?\b", re.IGNORECASE)),
 )
+
 _DESCRIPTION_LEVELS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("entry", re.compile(r"\b(?:entry|junior)[- ]level\s+(?:role|position|opportunity)\b", re.I)),
     ("senior", re.compile(r"\bsenior[- ]level\s+(?:role|position|opportunity)\b", re.I)),
@@ -42,9 +45,11 @@ def extract_seniority(job: JobText) -> Evidenced | None:
         match = pattern.search(job.title)
         if match is not None:
             return Evidenced(value=level, evidence=match.group(0))
+
     candidates: list[Evidenced] = []
     if job.description_text:
         for level, pattern in _DESCRIPTION_LEVELS:
             for match in pattern.finditer(job.description_text):
                 candidates.append(Evidenced(value=level, evidence=match.group(0)))
+
     return single_value(candidates)
