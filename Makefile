@@ -45,3 +45,6 @@ ingest: ## sync jobs from an ATS source (make ingest SOURCE=greenhouse COMPANY=a
 .PHONY: extract
 extract:
 	cd backend && uv run python -m app.extraction.cli extract
+
+embed:
+	cd backend && uv run python -m app.retrieval.cli embed
