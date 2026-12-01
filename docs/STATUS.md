@@ -46,12 +46,10 @@
 - [x] Verified Alembic migration and schema parity
 - [x] Normalized CHECK constraint names to a single prefix in migration 0003
 
-## Step 4: Job Ingestion — Greenhouse
-- [x] Probed Greenhouse API and saved raw AG1 and Stripe fixtures
-- [x] Added validated company board configuration
-- [x] Implemented source-agnostic normalized job model
-- [x] Implemented content hashing and deduplication keys
-- [x] Implemented idempotent persistence and safe expiry
+
+# Project Status
+
+## Step 4: Greenhouse Ingestion
 - [x] Implemented HTTP client with timeout, User-Agent, retries and backoff
 - [x] Implemented strict Greenhouse parser with HTML-to-text extraction
 - [x] Added fixture-based parser and HTTP client tests
@@ -60,9 +58,7 @@
 - [x] Verified live AG1 sync: 10 jobs inserted; second run: 10 unchanged
 - [x] Verified live Stripe sync: 768 jobs inserted; second run: 768 unchanged
 - [x] Verified database counts: 778 active jobs across both boards, zero expired
-- [x] Verified ingestion quality gates: Ruff, formatting, mypy and 59 tests passing
-- [ ] Implement Lever source
-- [ ] Implement Ashby source
+- [x] Verified ingestion quality gates
 
 ## Step 5: Structured Extraction
 - [x] Implemented rule-based extraction for work mode, employment type, seniority, salary, experience and locations
@@ -71,12 +67,14 @@
 - [x] Added extraction versioning and reset when source job content changes
 - [x] Implemented transactional extraction service and CLI
 - [x] Added unit and integration tests for extraction, evidence integrity, idempotency, version bumps, changed jobs and failure isolation
-- [x] Verified live extraction: 778 selected, 778 written, zero failures
-- [x] Verified second run: zero jobs selected
-- [x] Verified evidence-integrity query: zero non-literal evidence strings
-- [x] Audited a 50-job sample: four seniority false positives involving Product Manager titles
-- [x] Verified quality gates: Ruff, formatting, mypy and 108 tests passing
-- [ ] Refine seniority rules to distinguish job function from management seniority
+- [x] Corrected seniority rules to distinguish product-management job function from explicit management seniority
+- [x] Verified version 2 live extraction: 778 selected, 778 written, zero failures
+- [x] Verified second version 2 run: zero jobs selected
+- [x] Verified all 778 active jobs are on extraction version 2, with zero pending
+- [x] Verified experience evidence integrity: 180 values, 180 evidence records, zero mismatches
+- [x] Verified classification evidence constraints in the database
+- [x] Audited Product Manager titles: ordinary Product Manager roles are unknown; Staff Product Manager roles are staff_plus
+- [x] Verified quality gates: Ruff, formatting, mypy and 117 tests passing
 
 ## Not Started
 - Retrieval
@@ -87,11 +85,12 @@
 - Evaluation
 
 ## Current Status
-- Steps 0–5 completed, with seniority refinement recorded as a follow-up.
+- Steps 0–5 completed.
 - Greenhouse ingestion: 778 active jobs across AG1 and Stripe.
-- Structured extraction: 778 jobs processed, zero failures and zero pending jobs.
+- Structured extraction: 778 jobs processed under version 2, zero failures and zero pending jobs.
 - Second extraction run confirmed idempotency.
-- Evidence integrity check: zero non-literal evidence strings.
-- Manual 50-job audit: four seniority false positives; no observed errors in the other audited fields.
-- Backend suite: 108 tests passed; Ruff, formatting and mypy checks passed.
+- Evidence-backed classifications: work mode 127, employment type 37, seniority 131.
+- Experience: 180 extracted values with matching evidence and zero mismatches.
+- Seniority correction: Product Manager alone no longer implies manager_plus; explicit leadership titles and staff-level precedence are applied.
+- Backend suite: 117 tests passed; Ruff, formatting and mypy checks passed.
 - Lever and Ashby ingestion remain pending.
