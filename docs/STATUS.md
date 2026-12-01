@@ -76,25 +76,64 @@
 - [x] Audited Product Manager titles: ordinary Product Manager roles are unknown; Staff Product Manager roles are staff_plus
 - [x] Verified quality gates: Ruff, formatting, mypy and 117 tests passing
 
-## Step 7: Embeddings and Hybrid Retrieval
-- [x] Added FastEmbed adapter using BAAI/bge-small-en-v1.5 (384 dimensions)
-- [x] Implemented embedding text generation and SHA-256 change detection
-- [x] Implemented idempotent embedding backfill with batch commits
-- [x] Implemented full-text and dense retrieval using pgvector cosine distance
-- [x] Implemented reciprocal rank fusion (RRF, k=60) over top-50 retrieval legs
-- [x] Added retrieval search CLI and Makefile embed target
-- [x] Verified live backfill: 843 examined, 843 embedded, zero missing
-- [x] Verified idempotency: second run selected 0 and wrote 0
-- [x] Verified database dimensions: 384, one embedding model, zero incorrect dimensions
-- [x] Verified three hybrid-search smoke checks (observed, not measured)
-- [x] Verified integration tests and full backend suite: 148 passed
 
-### Retrieval observations
-- `payments infrastructure`: results included both FTS and dense ranks.
-- `robotics hardware`: results came from the dense leg.
-- `python backend postgres`: results came from the dense leg.
-- These are qualitative smoke checks, not retrieval-quality measurements.
+## Seniority extraction (reconciled)
 
+Extraction version: 2 (all 843 active jobs).
+
+| Source     | Active | Classified | Unknown |
+|------------|--------|------------|---------|
+| Greenhouse | 778    | 131        | 647     |
+| Lever      | 65     | 30         | 35      |
+| Total      | 843    | 161        | 682     |
+
+Distribution of active jobs by seniority, with evidence counts:
+
+| Value        | Count | Evidence observed                                              |
+|--------------|-------|----------------------------------------------------------------|
+| intern       | 20    | "Intern" 19, "Internship" 1                                    |
+| entry        | 0     | none                                                           |
+| mid          | 0     | none                                                           |
+| senior       | 28    | "Senior" 26, "Sr" 1, "Sr." 1                                   |
+| staff_plus   | 58    | "Staff" 54, "Principal" 4                                      |
+| manager_plus | 55    | "Engineering Manager" 25, "Head of" 22, "Director" 7, "VP" 1   |
+| unknown      | 682   | no evidence (by design)                                        |
+
+Checks:
+- Every classified row has literal evidence. Classified without evidence: 0.
+- Every unknown row has no evidence. Unknown with evidence: 0.
+- Every `manager_plus` row carries a leadership phrase. No bare "Manager" evidence was found.
+- No active row carries an extraction version other than 2.
+
+History:
+- Version 1 (Step 5 live run): 286 known out of 778 Greenhouse jobs.
+- Version 2 (rule correction, job-function titles such as "Product Manager" are not management seniority): 131 known out of 778 Greenhouse jobs.
+- Lever added 30 known jobs, giving 161 known out of 843.
+- The 155-row reduction from version 1 to version 2 is a count difference. A row-level diff between the two versions was not recorded, so the claim that every removed row was a job-function false positive is not verified. The 50-row audit covered only the four Product Manager errors.
+
+Known limitation: the audit sample of 50 rows is too small to estimate the error rate for seniority across all rows.
+
+
+
+## Hybrid retrieval (Step 7)
+
+Status: code and tests complete. Retrieval quality is not measured yet.
+
+- Embedding model: BAAI/bge-small-en-v1.5 via fastembed, 384 dimensions.
+- Embedded active jobs: 843 of 843. Missing: 0. Wrong dimensions: 0. Models: 1.
+- Second backfill run: examined 843, selected 0, written 0.
+- Legs: full-text (websearch_to_tsquery, english) and dense (pgvector cosine distance), top 50 each, fused with reciprocal rank fusion, k = 60.
+- Three smoke queries were run ("payments infrastructure", "robotics hardware", "python backend postgres"). The results are recorded as observations only. They are not relevance measurements. Relevance is measured in the labelled evaluation, which has not started.
+- Reranker, exclusions, personalisation, and evaluation are not implemented.
+- Backend suite: 148 passed. Ruff, formatting and mypy passed. Third-party deprecation warnings, count varies by run.
+
+
+
+## Level 1 status
+
+- Active jobs: 843 of 10,000 required (8.4%).
+- Boards configured: Greenhouse 2 (ag1, stripe), Lever 3 (bellotalabs, doxel, hevodata).
+- Level 1 is not met. The README must say the free tier handles roughly 20k to 50k jobs, not millions, once the volume is reached.
 
 ## Not Started
 - Memory
@@ -110,9 +149,6 @@
 - Structured extraction: 778 jobs processed under version 2, zero failures and zero pending jobs.
 - Retrieval: 843 active jobs embedded using BAAI/bge-small-en-v1.5 (384 dimensions); zero missing embeddings.
 - Embedding backfill idempotency confirmed: second run selected 0 and wrote 0.
-- Current live seniority distribution: intern 20, manager_plus 55, senior 28, staff_plus 58, unknown 682.
-- Historical seniority comparison from the Step 7 plan: 286 before version 2 correction to 131 after correction, primarily because bare "Manager" titles are no longer classified. The current live query reports 161 classified jobs; this difference has not yet been reconciled.
-- Level 1 volume: 843 of 10,000 active jobs (8.4%). Level 1 is not complete.
 - Hybrid-search smoke checks executed for three queries; observations only, not measured relevance.
 - Backend suite: 148 tests passed; Ruff, formatting and mypy checks passed.
 - Memory, Agent, Explanations, Frontend and Evaluation remain pending.
