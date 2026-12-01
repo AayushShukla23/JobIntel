@@ -76,8 +76,27 @@
 - [x] Audited Product Manager titles: ordinary Product Manager roles are unknown; Staff Product Manager roles are staff_plus
 - [x] Verified quality gates: Ruff, formatting, mypy and 117 tests passing
 
+## Step 7: Embeddings and Hybrid Retrieval
+- [x] Added FastEmbed adapter using BAAI/bge-small-en-v1.5 (384 dimensions)
+- [x] Implemented embedding text generation and SHA-256 change detection
+- [x] Implemented idempotent embedding backfill with batch commits
+- [x] Implemented full-text and dense retrieval using pgvector cosine distance
+- [x] Implemented reciprocal rank fusion (RRF, k=60) over top-50 retrieval legs
+- [x] Added retrieval search CLI and Makefile embed target
+- [x] Verified live backfill: 843 examined, 843 embedded, zero missing
+- [x] Verified idempotency: second run selected 0 and wrote 0
+- [x] Verified database dimensions: 384, one embedding model, zero incorrect dimensions
+- [x] Verified three hybrid-search smoke checks (observed, not measured)
+- [x] Verified integration tests and full backend suite: 148 passed
+
+### Retrieval observations
+- `payments infrastructure`: results included both FTS and dense ranks.
+- `robotics hardware`: results came from the dense leg.
+- `python backend postgres`: results came from the dense leg.
+- These are qualitative smoke checks, not retrieval-quality measurements.
+
+
 ## Not Started
-- Retrieval
 - Memory
 - Agent
 - Explanations
@@ -85,12 +104,15 @@
 - Evaluation
 
 ## Current Status
-- Steps 0–5 completed.
+- Steps 0–5 and Step 7 completed.
 - Greenhouse ingestion: 778 active jobs across AG1 and Stripe.
+- Lever ingestion: 65 additional active jobs; total active jobs: 843.
 - Structured extraction: 778 jobs processed under version 2, zero failures and zero pending jobs.
-- Second extraction run confirmed idempotency.
-- Evidence-backed classifications: work mode 127, employment type 37, seniority 131.
-- Experience: 180 extracted values with matching evidence and zero mismatches.
-- Seniority correction: Product Manager alone no longer implies manager_plus; explicit leadership titles and staff-level precedence are applied.
-- Backend suite: 117 tests passed; Ruff, formatting and mypy checks passed.
-- Lever and Ashby ingestion remain pending.
+- Retrieval: 843 active jobs embedded using BAAI/bge-small-en-v1.5 (384 dimensions); zero missing embeddings.
+- Embedding backfill idempotency confirmed: second run selected 0 and wrote 0.
+- Current live seniority distribution: intern 20, manager_plus 55, senior 28, staff_plus 58, unknown 682.
+- Historical seniority comparison from the Step 7 plan: 286 before version 2 correction to 131 after correction, primarily because bare "Manager" titles are no longer classified. The current live query reports 161 classified jobs; this difference has not yet been reconciled.
+- Level 1 volume: 843 of 10,000 active jobs (8.4%). Level 1 is not complete.
+- Hybrid-search smoke checks executed for three queries; observations only, not measured relevance.
+- Backend suite: 148 tests passed; Ruff, formatting and mypy checks passed.
+- Memory, Agent, Explanations, Frontend and Evaluation remain pending.
