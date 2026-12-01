@@ -1,4 +1,4 @@
-.PHONY: help up down install run test lint fmt typecheck check
+.PHONY: help up down install run migrate migration test lint fmt typecheck check
 
 BACKEND := backend
 
@@ -17,7 +17,13 @@ install: ## install backend dependencies including the dev group
 run: ## run the API on http://localhost:7860 with reload
 	cd $(BACKEND) && uv run uvicorn app.main:create_app --factory --reload --port 7860
 
-test: ## run the test suite (live tests excluded)
+migrate: ## apply all migrations to the database in DATABASE_URL
+	cd $(BACKEND) && uv run alembic upgrade head
+
+migration: ## create a migration from model changes: make migration m="describe change"
+	cd $(BACKEND) && uv run alembic revision --autogenerate -m "$(m)"
+
+test: ## run the test suite (integration tests need TEST_DATABASE_URL)
 	cd $(BACKEND) && uv run pytest
 
 lint: ## ruff lint and format check
