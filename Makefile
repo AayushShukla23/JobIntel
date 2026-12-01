@@ -1,6 +1,8 @@
-.PHONY: help up down install run migrate migration test lint fmt typecheck check
+.PHONY: help up down install run migrate migration test lint fmt typecheck check ingest
 
 BACKEND := backend
+SOURCE ?= greenhouse
+COMPANY ?=
 
 help: ## list available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -36,3 +38,6 @@ typecheck: ## mypy in strict mode
 	cd $(BACKEND) && uv run mypy app tests
 
 check: lint typecheck test ## everything CI runs before a merge
+
+ingest: ## sync jobs from an ATS source (make ingest SOURCE=greenhouse COMPANY=ag1)
+	cd $(BACKEND) && uv run python -m app.ingestion.cli sync --source $(SOURCE) $(if $(COMPANY),--company $(COMPANY),)
