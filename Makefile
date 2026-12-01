@@ -41,3 +41,7 @@ check: lint typecheck test ## everything CI runs before a merge
 
 ingest: ## sync jobs from an ATS source (make ingest SOURCE=greenhouse COMPANY=ag1)
 	cd $(BACKEND) && uv run python -m app.ingestion.cli sync --source $(SOURCE) $(if $(COMPANY),--company $(COMPANY),)
+
+.PHONY: extract
+extract:
+	cd backend && uv run python -m app.extraction.cli extract
