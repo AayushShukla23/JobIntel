@@ -36,8 +36,28 @@
 - PostgreSQL container port remains unchanged at 5432.
 - Existing containers were left untouched.
 
+## Step 3: Database Layer
+- [x] Added SQLAlchemy, Alembic, psycopg and pgvector dependencies
+- [x] Implemented companies and jobs SQLAlchemy models
+- [x] Created initial migration 0001 (extensions, tables, weighted full-text trigger, GIN/HNSW partial indexes)
+- [x] Enforced database schema guarantees: salary requires evidence, no self-canonical job, unique source job IDs, enum vocabularies and industry confidence range
+- [x] Added integration tests for migration round trip, model/migration parity and schema constraints
+- [x] Verified all 24 tests pass
+- [x] Verified Alembic migration and schema parity
+
+## Not Started
+- Ingestion
+- Retrieval
+- Memory
+- Agent
+- Explanations
+- Frontend
+- Evaluation
+
 ## Current Status
-- Steps 0, 1 and 2 completed.
-- Backend foundation committed and pushed to GitHub.
+- Steps 0, 1, 2 and 3 completed.
+- Backend foundation and database layer committed and pushed to GitHub.
 - Local PostgreSQL container is healthy.
+- Database migration 0001 is applied and verified.
+- All 24 tests pass; Ruff and mypy checks pass.
 - API startup and endpoint checks passed.
