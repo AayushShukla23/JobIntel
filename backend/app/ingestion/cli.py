@@ -36,7 +36,7 @@ def main() -> int:
     args = build_parser().parse_args()
     source = Source(args.source)
 
-    if source != Source.GREENHOUSE:
+    if source not in {Source.GREENHOUSE, Source.LEVER}:
         print(f"Source not implemented yet: {source.value}", file=sys.stderr)
         return 2
 
@@ -71,13 +71,18 @@ def main() -> int:
         session_factory = create_session_factory(engine)
 
         from app.ingestion.sources.greenhouse import GreenhouseSource
+        from app.ingestion.sources.lever import LeverSource
 
-        with GreenhouseSource() as greenhouse:
+        source_client: GreenhouseSource | LeverSource = (
+            GreenhouseSource() if source == Source.GREENHOUSE else LeverSource()
+        )
+
+        with source_client:
             results = run_source(
                 session_factory=session_factory,
                 source=source,
                 entries=entries,
-                fetch=greenhouse.fetch_board,
+                fetch=source_client.fetch_board,
                 now=datetime.now(UTC),
             )
 
